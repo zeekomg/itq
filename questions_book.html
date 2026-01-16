@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كتاب الأسئلة التفاعلي - المنهج الدراسي</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Roboto:wght@400;700&display=swap');
+
+        :root {
+            --primary-color: #8B4513;
+            --secondary-color: #d2b48c;
+            --bg-color: #f4f1ea;
+            --paper-color: #ffffff;
+            --text-color: #333;
+            --accent-color: #5a2d0c;
+        }
+
+        body {
+            font-family: 'Amiri', serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.8;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .book-container {
+            background-color: var(--paper-color);
+            border: 1px solid #ccc;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            width: 95%;
+            max-width: 1100px;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        .book-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            right: 50%;
+            width: 2px;
+            background: linear-gradient(to right, rgba(0,0,0,0.05), rgba(0,0,0,0.1), rgba(0,0,0,0.05));
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        header.book-header {
+            background-color: var(--primary-color);
+            color: #fff;
+            padding: 40px 20px;
+            text-align: center;
+            border-bottom: 8px solid var(--accent-color);
+        }
+
+        header.book-header h1 {
+            margin: 0;
+            font-size: 3em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header.book-header p {
+            font-size: 1.2em;
+            margin-top: 10px;
+            opacity: 0.9;
+        }
+
+        .content-area {
+            padding: 40px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        @media (max-width: 900px) {
+            .content-area {
+                grid-template-columns: 1fr;
+            }
+            .book-container::before {
+                display: none;
+            }
+        }
+
+        .chapter {
+            grid-column: 1 / -1;
+            margin-bottom: 50px;
+        }
+
+        .chapter-title {
+            font-size: 2.5em;
+            color: var(--accent-color);
+            border-bottom: 3px solid var(--secondary-color);
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title {
+            font-size: 1.8em;
+            color: var(--primary-color);
+            margin: 40px 0 20px;
+            padding-right: 15px;
+            border-right: 5px solid var(--secondary-color);
+        }
+
+        .question-block {
+            background-color: #fdfaf6;
+            border: 1px solid #e0d8cd;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 5px;
+            transition: transform 0.2s;
+            break-inside: avoid;
+        }
+
+        .question-block:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .question-number {
+            background-color: var(--secondary-color);
+            color: var(--accent-color);
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-weight: bold;
+            flex-shrink: 0;
+            margin-left: 15px;
+        }
+
+        .question-text-ar {
+            font-size: 1.25em;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #222;
+        }
+
+        .question-text-en {
+            font-family: 'Roboto', sans-serif;
+            font-style: italic;
+            color: #666;
+            font-size: 1.05em;
+            margin-bottom: 15px;
+            direction: ltr;
+            text-align: left;
+        }
+
+        .options-list {
+            list-style: none;
+            padding: 0;
+            margin: 15px 0;
+        }
+
+        .option-item {
+            padding: 8px 15px;
+            margin-bottom: 8px;
+            background-color: #fff;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+        }
+
+        .option-label {
+            font-weight: bold;
+            margin-left: 10px;
+            color: var(--primary-color);
+        }
+
+        .answer-box {
+            margin-top: 20px;
+            border-top: 1px dashed #ccc;
+            padding-top: 15px;
+        }
+
+        .toggle-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Amiri', serif;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .toggle-btn:hover {
+            background-color: var(--accent-color);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .answer-content {
+            display: none;
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .correct {
+            background-color: #e8f5e9;
+            border-right: 5px solid #4caf50;
+            color: #2e7d32;
+        }
+
+        .incorrect {
+            background-color: #ffebee;
+            border-right: 5px solid #f44336;
+            color: #c62828;
+        }
+
+        .reason {
+            display: block;
+            font-weight: normal;
+            font-style: italic;
+            margin-top: 8px;
+            color: #555;
+            font-size: 0.95em;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #777;
+            font-size: 0.9em;
+        }
+
+        .print-btn {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background-color: #444;
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            z-index: 100;
+        }
+
+        @media print {
+            .print-btn, .toggle-btn { display: none; }
+            .answer-content { display: block !important; }
+            body { background-color: white; padding: 0; }
+            .book-container { box-shadow: none; border: none; width: 100%; max-width: none; }
+            .content-area { display: block; padding: 20px; }
+            .question-block { break-inside: avoid; border: 1px solid #eee; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="book-container">
+        <header class="book-header">
+            <h1>موسوعة الأسئلة التعليمية</h1>
+            <p>مجموعة شاملة من الأسئلة والتمارين للمنهج الدراسي</p>
+        </header>
+
+        <main class="content-area">
+            
+            <!-- الفصل الأول -->
+            <section class="chapter">
+                <h2 class="chapter-title">الفصل الأول: أساسيات حل المشكلات</h2>
+                
+                <h3 class="section-title">أسئلة الصواب والخطأ (True/False)</h3>
+                
+                <div id="ch1-tf-container">
+                    <!-- سيتم ملؤها عبر JavaScript أو كتابتها يدوياً -->
+                </div>
+
+                <h3 class="section-title">أسئلة الاختيار من متعدد (MCQ)</h3>
+                <div id="ch1-mcq-container"></div>
+            </section>
+
+            <!-- الفصل الثاني -->
+            <section class="chapter">
+                <h2 class="chapter-title">الفصل الثاني: المتغيرات في لغة باسكال</h2>
+                
+                <h3 class="section-title">أسئلة الصواب والخطأ</h3>
+                <div id="ch2-tf-container"></div>
+
+                <h3 class="section-title">أسئلة الاختيار من متعدد</h3>
+                <div id="ch2-mcq-container"></div>
+            </section>
+
+            <!-- الفصل الثالث -->
+            <section class="chapter">
+                <h2 class="chapter-title">الفصل الثالث: أنواع البيانات (Data Types)</h2>
+                
+                <h3 class="section-title">أسئلة الصواب والخطأ</h3>
+                <div id="ch3-tf-container"></div>
+
+                <h3 class="section-title">أسئلة الاختيار من متعدد</h3>
+                <div id="ch3-mcq-container"></div>
+            </section>
+
+            <!-- الفصل الرابع -->
+            <section class="chapter">
+                <h2 class="chapter-title">الفصل الرابع: أساسيات لغات البرمجة</h2>
+                
+                <h3 class="section-title">أسئلة الصواب والخطأ</h3>
+                <div id="ch4-tf-container"></div>
+
+                <h3 class="section-title">أسئلة الاختيار من متعدد</h3>
+                <div id="ch4-mcq-container"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <button class="print-btn" onclick="window.print()" title="طباعة الصفحة">🖨️</button>
+
+    <footer>
+        &copy; 2026 جميع الحقوق محفوظة - تم إعداد هذا الكتاب آلياً للمراجعة الدراسية
+    </footer>
+
+    <script>
+        const questionsData = {
+            ch1: {
+                tf: [
+                    { en: "The first step in problem-solving is to define the problem.", ar: "الخطوة الأولى في حل المشكلة هي تعريف المشكلة.", ans: "صح (True)", correct: true },
+                    { en: "Collecting information is done after developing the algorithm.", ar: "جمع المعلومات يتم بعد تطوير الخوارزمية.", ans: "خطأ (False)", correct: false },
+                    { en: "An algorithm is a set of logical steps to solve a problem.", ar: "الخوارزمية هي مجموعة من الخطوات المنطقية لحل مشكلة.", ans: "صح (True)", correct: true },
+                    { en: "A flowchart is used to write code in a programming language.", ar: "يُستخدم مخطط الانسياب لكتابة الكود بلغة برمجة.", ans: "خطأ (False)", correct: false },
+                    { en: "The implementation step comes before designing the flowchart.", ar: "خطوة التنفيذ تأتي قبل تصميم مخطط الانسياب.", ans: "خطأ (False)", correct: false },
+                    { en: "Testing is done to check if the program works correctly.", ar: "يُجرى الاختبار للتأكد من عمل البرنامج بشكل صحيح.", ans: "صح (True)", correct: true },
+                    { en: "After testing, you move directly to improving the solution.", ar: "بعد الاختبار، تنتقل مباشرة إلى تحسين الحل.", ans: "خطأ (False)", correct: false },
+                    { en: "Analyzing results helps evaluate the effectiveness of the solution.", ar: "تحليل النتائج يساعد في تقييم فعالية الحل.", ans: "صح (True)", correct: true },
+                    { en: "Improvement may involve optimizing code or modifying the algorithm.", ar: "التحسين قد يتضمن تحسين الكود أو تعديل الخوارزمية.", ans: "صح (True)", correct: true },
+                    { en: "Defining the problem includes specifying inputs and outputs.", ar: "تعريف المشكلة يشمل تحديد المدخلات والمخرجات.", ans: "صح (True)", correct: true },
+                    { en: "Collecting information can include previous studies and statistical data.", ar: "جمع المعلومات يمكن أن يشمل دراسات سابقة وبيانات إحصائية.", ans: "صح (True)", correct: true },
+                    { en: "An algorithm should be written directly in Python or Java.", ar: "يجب كتابة الخوارزمية مباشرة بلغة Python أو Java.", ans: "خطأ (False)", correct: false },
+                    { en: "A flowchart shows how different components interact in a process.", ar: "يوضح مخطط الانسياب كيف تتفاعل المكونات المختلفة في العملية.", ans: "صح (True)", correct: true },
+                    { en: "Implementation means drawing a flowchart.", ar: "التنفيذ يعني رسم مخطط انسياب.", ans: "خطأ (False)", correct: false },
+                    { en: "The final step is always 'Improve the solution'.", ar: "الخطوة الأخيرة هي دائمًا 'تحسين الحل'.", ans: "صح (True)", correct: true }
+                ],
+                mcq: [
+                    { en: "What is the correct order of steps in problem-solving?", ar: "ما هو الترتيب الصحيح لخطوات حل المشكلة؟", options: ["A) Collect → Define → Implement → Test", "B) Define → Collect → Algorithm → Flowchart → Implement → Test → Analyze → Improve", "C) Test → Implement → Analyze → Improve", "D) Flowchart → Algorithm → Implement → Collect"], ans: "B" },
+                    { en: "Which step focuses on understanding the problem clearly?", ar: "أي خطوة تركز على فهم المشكلة بوضوح؟", options: ["A) Collect information", "B) Define the problem", "C) Develop algorithm", "D) Test solution"], ans: "B" },
+                    { en: "What is the main purpose of a flowchart?", ar: "ما هو الهدف الرئيسي من مخطط الانسياب؟", options: ["A) To write the final code", "B) To visualize the algorithm steps", "C) To test the program", "D) To collect data"], ans: "B" },
+                    { en: "In which step is pseudocode commonly used?", ar: "في أي خطوة يُستخدم الكود الزائف عادةً؟", options: ["A) Define problem", "B) Collect information", "C) Develop algorithm", "D) Implement algorithm"], ans: "C" },
+                    { en: "What is the output of the implementation step?", ar: "ما هو ناتج خطوة التنفيذ؟", options: ["A) A flowchart", "B) A runnable program", "C) A test report", "D) An improved algorithm"], ans: "B" },
+                    { en: "When do you test the solution?", ar: "متى تقوم باختبار الحل؟", options: ["A) After defining the problem", "B) After implementing the algorithm", "C) Before collecting information", "D) During flowchart design"], ans: "B" },
+                    { en: "What does 'Analyze results' involve?", ar: "ما الذي يتضمنه 'تحليل النتائج'؟", options: ["A) Writing new code", "B) Comparing results with goals", "C) Drawing a new flowchart", "D) Collecting more data"], ans: "B" },
+                    { en: "Which step comes after 'Test the solution'?", ar: "أي خطوة تأتي بعد 'اختبار الحل'؟", options: ["A) Define problem", "B) Analyze results", "C) Collect information", "D) Improve solution"], ans: "B" },
+                    { en: "Improving the solution is based on:", ar: "تحسين الحل يعتمد على:", options: ["A) New problem definition", "B) Results analysis", "C) More flowchart designs", "D) Faster coding"], ans: "B" },
+                    { en: "What should be clear in the algorithm?", ar: "ما الذي يجب أن يكون واضحًا في الخوارزمية؟", options: ["A) Programming language syntax", "B) Logical steps to solve the problem", "C) Color of flowchart shapes", "D) Number of test cases"], ans: "B" },
+                    { en: "Which step uses previous studies or statistical data?", ar: "أي خطوة تستخدم دراسات سابقة أو بيانات إحصائية؟", options: ["A) Define problem", "B) Collect information", "C) Implement algorithm", "D) Test solution"], ans: "B" },
+                    { en: "What is a flowchart used to identify?", ar: "ما الذي يستخدم مخطط الانسياب لتحديده؟", options: ["A) Programming errors", "B) Start points, decisions, and end points", "C) Data collection methods", "D) Test cases"], ans: "B" },
+                    { en: "When do you write the actual code?", ar: "متى تكتب الكود الفعلي؟", options: ["A) During algorithm development", "B) During implementation", "C) During testing", "D) During improvement"], ans: "B" },
+                    { en: "What is the final step in the problem-solving cycle?", ar: "ما هي الخطوة الأخيرة في دورة حل المشكلة؟", options: ["A) Test solution", "B) Analyze results", "C) Improve solution", "D) Define problem"], ans: "C" },
+                    { en: "Which step ensures the program meets the requirements?", ar: "أي خطوة تضمن أن البرنامج يلبي المتطلبات؟", options: ["A) Define problem", "B) Collect information", "C) Test solution", "D) Design flowchart"], ans: "C" }
+                ]
+            },
+            ch2: {
+                tf: [
+                    { en: "In Pascal, variable names can start with a digit.", ar: "في لغة باسكال، يمكن أن تبدأ أسماء المتغيرات برقم.", ans: "خطأ", reason: "يجب أن يبدأ اسم المتغير بحرف وليس رقم.", correct: false },
+                    { en: "Reserved words in Pascal can be used as variable names.", ar: "الكلمات المحجوزة في باسكال يمكن استخدامها كأسماء متغيرات.", ans: "خطأ", reason: "الكلمات المحجوزة لها وظائف محددة في اللغة ولا يمكن استخدامها كمتغيرات.", correct: false },
+                    { en: "Comments in Pascal are ignored by the compiler.", ar: "التعليقات في باسكال يتم تجاهلها من قبل المترجم.", ans: "صح", correct: true },
+                    { en: "A real number in Pascal can contain a decimal point.", ar: "الرقم الحقيقي في باسكال يمكن أن يحتوي على فاصلة عشرية.", ans: "صح", correct: true },
+                    { en: "A string variable in Pascal can hold up to 500 characters.", ar: "متغير السلسلة النصية في باسكال يمكنه احتواء حتى 500 حرف.", ans: "خطأ", reason: "السعة القصوى للسلسلة النصية هي 255 حرفاً.", correct: false },
+                    { en: "The underscore '_' can be used in Pascal variable names.", ar: "يمكن استخدام الشرطة السفلية '_' في أسماء متغيرات باسكال.", ans: "صح", correct: true },
+                    { en: "The maximum length of a variable name in Pascal is 127 characters.", ar: "الحد الأقصى لطول اسم المتغير في باسكال هو 127 حرفًا.", ans: "صح", correct: true },
+                    { en: "Longint variables can store larger integers than Integer variables.", ar: "متغيرات 'Longint' يمكنها تخزين أعداد صحيحة أكبر من متغيرات 'Integer'.", ans: "صح", correct: true },
+                    { en: "A string in Pascal can be enclosed in single quotes only.", ar: "يمكن وضع السلسلة النصية في باسكال بين علامتي تنصيص مفردة فقط.", ans: "صح", correct: true },
+                    { en: "In Pascal, you must declare variables after using them in the code.", ar: "في باسكال، يجب عليك تعريف المتغيرات بعد استخدامها في الكود.", ans: "خطأ", reason: "يجب تعريف المتغيرات قبل استخدامها في الكود.", correct: false }
+                ],
+                mcq: [
+                    { en: "Which of the following is a valid variable name in Pascal?", ar: "أي مما يلي يعتبر اسم متغير صالح في باسكال؟", options: ["أ) 1Value", "ب) Value_1", "ج) Const", "د) Total&Sum"], ans: "ب) Value_1" },
+                    { en: "Which of these is a reserved word in Pascal?", ar: "أي من هذه الكلمات محجوزة في باسكال؟", options: ["أ) Income", "ب) Begin", "ج) Length", "د) Counter"], ans: "ب) Begin" },
+                    { en: "What is the maximum number of characters allowed in a Pascal string variable by default?", ar: "ما هو الحد الأقصى لعدد الأحرف المسموح به في متغير السلسلة النصية في باسكال افتراضيًا؟", options: ["أ) 127", "ب) 256", "ج) 255", "د) 32767"], ans: "ج) 255" },
+                    { en: "Which data type would you use to store a true/false value in Pascal?", ar: "أي نوع بيانات ستستخدمه لتخزين قيمة صحيحة/خاطئة في باسكال؟", options: ["أ) Integer (عدد صحيح)", "ب) Real (حقيقي)", "ج) Boolean (منطقي)", "د) Char (حرف)"], ans: "ج) Boolean (منطقي)" },
+                    { en: "How are comments written in Pascal?", ar: "كيف تكتب التعليقات في باسكال؟", options: ["أ) بين // و //", "ب) بين /* و */", "ج) بين { و } أو (* و *)", "د) بين # و #"], ans: "ج) بين { و } أو (* و *)" },
+                    { en: "Which of the following is an example of a real number in Pascal?", ar: "أي من الأمثلة التالية يعتبر رقمًا حقيقيًا في باسكال؟", options: ["أ) 42", "ب) -15", "ج) 3.14", "د) 0"], ans: "ج) 3.14" },
+                    { en: "Which symbol is used to declare more than one variable of the same type in one line?", ar: "ما هو الرمز المستخدم لتعريف أكثر من متغير واحد من نفس النوع في سطر واحد؟", options: ["أ) ;", "ب) :", "ج) ,", "د) ."], ans: "ج) ," },
+                    { en: "What is the range of the Integer data type in Pascal?", ar: "ما هو النطاق لنوع البيانات Integer في باسكال؟", options: ["أ) -128 إلى 127", "ب) -32768 إلى 32767", "ج) -2147483648 إلى 2147483647", "د) 0 إلى 65535"], ans: "ب) -32768 إلى 32767" },
+                    { en: "Which of the following is a valid character for a Pascal variable name?", ar: "أي من الأحرف التالية مسموح به في اسم متغير باسكال؟", options: ["أ) $", "ب) &", "ج) _", "د) #"], ans: "ج) _" },
+                    { en: "If you want to store a person's name (like 'Ahmad Alhoni') in Pascal, which data type is most suitable?", ar: "إذا أردت تخزين اسم شخص (مثل 'أحمد الحنوني') في باسكال، فأي نوع بيانات هو الأكثر ملاءمة؟", options: ["أ) Integer (عدد صحيح)", "ب) Real (حقيقي)", "ج) Char (حرف)", "د) String (سلسلة نصية)"], ans: "د) String (سلسلة نصية)" }
+                ]
+            },
+            ch3: {
+                tf: [
+                    { en: "Primitive data types can hold only single values.", ar: "أنواع البيانات البدائية يمكنها الاحتفاظ بقيم فردية فقط.", ans: "صح", correct: true },
+                    { en: "Floating-point numbers are used for calculations that require decimal precision.", ar: "الأعداد ذات الفاصلة العائمة تستخدم للحسابات التي تتطلب دقة عشرية.", ans: "صح", correct: true },
+                    { en: "Boolean data type can store three values: true, false, and maybe.", ar: "نوع البيانات المنطقية يمكنه تخزين ثلاث قيم: صحيح، خطأ، وربما.", ans: "خطأ", reason: "Boolean يمكنه تخزين قيمتين فقط: true أو false.", correct: false },
+                    { en: "Arrays can store elements of different data types in the same array.", ar: "المصفوفات يمكنها تخزين عناصر من أنواع بيانات مختلفة في نفس المصفوفة.", ans: "خطأ", reason: "المصفوفة تحتوي على عناصر من نفس النوع فقط.", correct: false },
+                    { en: "Abstract Data Types (ADTs) are defined by their implementation details.", ar: "أنواع البيانات المجردة تُعرَّف من خلال تفاصيل تنفيذها.", ans: "خطأ", reason: "ADTs تُعرَّف من خلال سلوكها (عملياتها) وليس تفاصيل التنفيذ.", correct: false },
+                    { en: "A Stack follows the First In First Out (FIFO) principle.", ar: "المكدس يتبع مبدأ 'أول ما دخل أول ما خرج' (FIFO).", ans: "خطأ", reason: "المكدس يتبع مبدأ 'آخر ما دخل أول ما خرج' (LIFO).", correct: false },
+                    { en: "Dictionaries use key-value pairs for data storage and retrieval.", ar: "القواميس تستخدم أزواج المفتاح-القيمة لتخزين واسترجاع البيانات.", ans: "صح", correct: true },
+                    { en: "Character data type can store multiple characters in one variable.", ar: "نوع البيانات الحرفية يمكنه تخزين أحرف متعددة في متغير واحد.", ans: "خطأ", reason: "Character يُخزن حرفًا واحدًا فقط، بينما String يُخزن سلسلة من الأحرف.", correct: false },
+                    { en: "Lists are dynamic collections that can change size during program execution.", ar: "القوائم هي مجموعات ديناميكية يمكن أن يتغير حجمها أثناء تنفيذ البرنامج.", ans: "صح", correct: true },
+                    { en: "Enumerations allow variables to take only a limited set of named values.", ar: "التعدادات تسمح للمتغيرات بأخذ مجموعة محدودة من القيم المسماة فقط.", ans: "صح", correct: true },
+                    { en: "Graph data type represents hierarchical relationships between data.", ar: "نوع بيانات الرسم البياني يمثل العلاقات الهرمية بين البيانات.", ans: "خطأ", reason: "الأشجار (Trees) تمثل العلاقات الهرمية، بينما الرسوم البيانية (Graphs) تمثل العلاقات العامة بين العقد.", correct: false },
+                    { en: "User-defined data types can only be created using classes.", ar: "أنواع البيانات المعرفة من قبل المستخدم يمكن إنشاؤها فقط باستخدام الفئات.", ans: "خطأ", reason: "يمكن إنشاء أنواع بيانات مخصصة باستخدام الفئات، والتعدادات، والهياكل (Structures) في بعض اللغات.", correct: false }
+                ],
+                mcq: [
+                    { en: "Which data type represents whole numbers without decimal points?", ar: "أي نوع بيانات يمثل الأعداد الصحيحة بدون فواصل عشرية؟", options: ["أ) فاصلة عائمة (Floating-Point)", "ب) عدد صحيح (Integer)", "ج) حرف (Character)", "د) منطقي (Boolean)"], ans: "ب) عدد صحيح (Integer)" },
+                    { en: "Which of the following is a primitive data type?", ar: "أي مما يلي يعتبر نوع بيانات بدائي؟", options: ["أ) مصفوفة (Array)", "ب) مكدس (Stack)", "ج) منطقي (Boolean)", "د) قاموس (Dictionary)"], ans: "ج) منطقي (Boolean)" },
+                    { en: "What is the main characteristic of a Stack data structure?", ar: "ما هي السمة الرئيسية لهيكل بيانات المكدس؟", options: ["أ) يتبع FIFO (أول ما دخل أول ما خرج)", "ب) يتبع LIFO (آخر ما دخل أول ما خرج)", "ج) يستخدم أزواج مفتاح-قيمة", "د) هيكل هرمي"], ans: "ب) يتبع LIFO (آخر ما دخل أول ما خرج)" },
+                    { en: "Which data type would you use to store a person's name (e.g., 'Ahmad')?", ar: "أي نوع بيانات ستستخدمه لتخزين اسم شخص (مثال: 'أحمد')؟", options: ["أ) عدد صحيح (Integer)", "ب) منطقي (Boolean)", "ج) حرف (Character)", "د) سلسلة نصية (String)"], ans: "د) سلسلة نصية (String)" },
+                    { en: "What is a key feature of composite data types?", ar: "ما هي الميزة الرئيسية لأنواع البيانات المركبة؟", options: ["أ) يمكنها تخزين قيم فردية فقط", "ب) مبنية من أنواع بيانات بدائية", "ج) تمثل قيم صحيحة/خاطئة فقط", "د) لا يمكن تعديلها"], ans: "ب) مبنية من أنواع بيانات بدائية" },
+                    { en: "Which data structure uses key-value pairs for data storage?", ar: "أي هيكل بيانات يستخدم أزواج المفتاح-القيمة لتخزين البيانات؟", options: ["أ) مصفوفة (Array)", "ب) مكدس (Stack)", "ج) طابور (Queue)", "د) قاموس (Dictionary/Map)"], ans: "د) قاموس (Dictionary/Map)" },
+                    { en: "What is the main purpose of Abstract Data Types (ADTs)?", ar: "ما هو الهدف الرئيسي من أنواع البيانات المجردة (ADTs)؟", options: ["أ) تعريف أنواع البيانات من خلال تفاصيل تنفيذها", "ب) تعريف أنواع البيانات من خلال سلوكها (عملياتها) فقط", "ج) تخزين القيم البدائية فقط", "د) تحديد استخدام نوع البيانات"], ans: "ب) تعريف أنواع البيانات من خلال سلوكها (عملياتها) فقط" },
+                    { en: "Which of the following represents a hierarchical data structure?", ar: "أي مما يلي يمثل هيكل بيانات هرمي؟", options: ["أ) طابور (Queue)", "ب) رسم بياني (Graph)", "ج) شجرة (Tree)", "د) مصفوفة (Array)"], ans: "ج) شجرة (Tree)" },
+                    { en: "What is the primary use of the Boolean data type?", ar: "ما هو الاستخدام الأساسي لنوع البيانات المنطقية (Boolean)؟", options: ["أ) تخزين الأرقام العشرية", "ب) تخزين الأعداد الصحيحة", "ج) العبارات الشرطية والعمليات المنطقية", "د) تخزين البيانات النصية"], ans: "ج) العبارات الشرطية والعمليات المنطقية" },
+                    { en: "Which of these is a user-defined data type?", ar: "أي مما يلي يعتبر نوع بيانات معرّف من قبل المستخدم؟", options: ["أ) عدد صحيح (Integer)", "ب) حرف (Character)", "ج) فئة (Class)", "د) فاصلة عائمة (Floating-Point)"], ans: "ج) فئة (Class)" },
+                    { en: "What type of data does the Floating-Point data type represent?", ar: "أي نوع من البيانات يمثله نوع البيانات ذو الفاصلة العائمة؟", options: ["أ) الأعداد الصحيحة فقط", "ب) الأحرف الفردية", "ج) قيم صحيحة/خاطئة", "د) أرقام تحتوي على فواصل عشرية"], ans: "د) أرقام تحتوي على فواصل عشرية" },
+                    { en: "Which data structure follows the FIFO (First In First Out) principle?", ar: "أي هيكل بيانات يتبع مبدأ 'أول ما دخل أول ما خرج' (FIFO)؟", options: ["أ) مكدس (Stack)", "ب) طابور (Queue)", "ج) شجرة (Tree)", "د) رسم بياني (Graph)"], ans: "ب) طابور (Queue)" }
+                ]
+            },
+            ch4: {
+                tf: [
+                    { en: "The set of rules that defines the structure of statements is called semantics.", ar: "مجموعة القواعد التي تحدد بنية العبارات تسمى دلالات اللغة.", ans: "خطأ", reason: "هذا التعريف يخص بناء الجملة (Syntax)، وليس الدلالات (Semantics).", correct: false },
+                    { en: "Keywords are reserved words that have a predefined meaning and cannot be used as variable names.", ar: "الكلمات المفتاحية هي كلمات محجوزة ذات معنى مسبق ولا يمكن استخدامها كأسماء متغيرات.", ans: "صح", correct: true },
+                    { en: "Identifiers can be the names of variables, functions, or classes.", ar: "المعرفات يمكن أن تكون أسماء متغيرات، دوال، أو فئات.", ans: "صح", correct: true },
+                    { en: "Data types only determine how much memory a variable uses.", ar: "أنواع البيانات تحدد فقط مقدار الذاكرة التي يستخدمها المتغير.", ans: "خطأ", reason: "أنواع البيانات تحدد نوع البيانات والعمليات المسموحة عليها، وليس حجم الذاكرة فقط.", correct: false },
+                    { en: "The symbols +, -, *, and / are examples of relational operators.", ar: "الرموز +, -, *, / هي أمثلة على عوامل المقارنة.", ans: "خطأ", reason: "هذه الرموز هي عوامل حسابية (Arithmetic Operators)، وليست عوامل مقارنة.", correct: false },
+                    { en: "Control structures include conditional statements like 'if' and loops like 'for'.", ar: "هياكل التحكم تتضمن عبارات شرطية مثل 'if' وحلقات تكرار مثل 'for'.", ans: "صح", correct: true },
+                    { en: "Functions are blocks of code that cannot be reused.", ar: "الدوال هي كتل من التعليمات البرمجية التي لا يمكن إعادة استخدامها.", ans: "خطأ", reason: "إحدى الوظائف الرئيسية للدوال هي إمكانية إعادة الاستخدام.", correct: false },
+                    { en: "Comments are ignored by the compiler or interpreter.", ar: "يتم تجاهل التعليقات من قبل المترجم أو المفسر.", ans: "صح", correct: true },
+                    { en: "The meaning of code statements and expressions is known as syntax.", ar: "معنى العبارات والتعابير البرمجية يعرف ببناء الجملة.", ans: "خطأ", reason: "المعنى يسمى دلالات (Semantics)، وليس بناء الجملة.", correct: false },
+                    { en: "The '==' operator is used to assign a value to a variable.", ar: "العامل '==' يستخدم لتعيين قيمة لمتغير.", ans: "خطأ", reason: "العامل '==' يستخدم للمقارنة بين قيمتين، بينما عامل التعيين هو '='.", correct: false },
+                    { en: "Semantics dictates what the code actually does when it runs.", ar: "دلالات اللغة تحدد ما يفعله الكود فعليًا عند التشغيل.", ans: "صح", correct: true },
+                    { en: "A 'while' loop is an example of a control structure.", ar: "حلقة 'while' هي مثال على هيكل تحكم.", ans: "صح", correct: true }
+                ],
+                mcq: [
+                    { en: "What are the names given to program elements like variables and functions?", ar: "ما هي الأسماء المعطاة لعناصر البرنامج مثل المتغيرات والدوال؟", options: ["أ) Syntax (بناء الجملة)", "ب) Semantics (دلالات اللغة)", "ج) Identifiers (المعرفات)", "د) Keywords (الكلمات المفتاحية)"], ans: "ج) Identifiers (المعرفات)" },
+                    { en: "Which element defines the correct structure and punctuation of code?", ar: "أي عنصر يحدد البنية وعلامات الترقيم الصحيحة للكود؟", options: ["أ) Operators (العوامل)", "ب) Syntax (بناء الجملة)", "ج) Data Types (أنواع البيانات)", "د) Comments (التعليقات)"], ans: "ب) Syntax (بناء الجملة)" },
+                    { en: "What is the term for words like 'if', 'for', and 'while' in a programming language?", ar: "ما هو المصطلح للكلمات مثل 'if' و'for' و'while' في لغة البرمجة؟", options: ["أ) Identifiers (المعرفات)", "ب) Data Types (أنواع البيانات)", "ج) Keywords (الكلمات المفتاحية)", "د) Comments (التعليقات)"], ans: "ج) Keywords (الكلمات المفتاحية)" },
+                    { en: "Which concept explains the meaning of a statement like x = 5 + 3?", ar: "أي مفهوم يشرح معنى عبارة مثل x = 5 + 3؟", options: ["أ) Syntax (بناء الجملة)", "ب) Semantics (دلالات اللغة)", "ج) Control Structure (هيكل التحكم)", "د) Operator (العامل)"], ans: "ب) Semantics (دلالات اللغة)" },
+                    { en: "What do we call symbols that perform operations like addition or comparison?", ar: "ماذا نسمي الرموز التي تنفذ عمليات مثل الجمع أو المقارنة؟", options: ["أ) Keywords (الكلمات المفتاحية)", "ب) Identifiers (المعرفات)", "ج) Operators (العوامل)", "د) Data Types (أنواع البيانات)"], ans: "ج) Operators (العوامل)" },
+                    { en: "Which of the following is NOT a primary purpose of functions?", ar: "أي مما يلي ليس هدفًا رئيسيًا للدوال؟", options: ["أ) Code Reusability (إعادة استخدام الكود)", "ب) Code Organization (تنظيم الكود)", "ج) Making the code harder to read (جعل الكود أصعب في القراءة)", "د) Performing a specific task (تنفيذ مهمة محددة)"], ans: "ج) Making the code harder to read (جعل الكود أصعب في القراءة)" },
+                    { en: "Which tool allows a program to make decisions or repeat actions?", ar: "أي أداة تسمح للبرنامج باتخاذ القرارات أو تكرار الإجراءات؟", options: ["أ) Data Types (أنواع البيانات)", "ب) Comments (التعليقات)", "ج) Control Structures (هياكل التحكم)", "د) Syntax (بناء الجملة)"], ans: "ج) Control Structures (هياكل التحكم)" },
+                    { en: "What is the main purpose of adding comments to code?", ar: "ما هو الغرض الرئيسي من إضافة تعليقات إلى الكود؟", options: ["أ) To make the code run faster (لتشغيل الكود بشكل أسرع)", "ب) To give instructions to the computer (لإعطاء تعليمات للكمبيوتر)", "ج) To explain the code to human readers (لشرح الكود للقراء البشر)", "د) To replace keywords (لتحل محل الكلمات المفتاحية)"], ans: "ج) To explain the code to human readers (لشرح الكود للقراء البشر)" },
+                    { en: "Integer, Float, and Boolean are examples of what?", ar: "Integer و Float و Boolean هي أمثلة على ماذا؟", options: ["أ) Operators (العوامل)", "ب) Control Structures (هياكل التحكم)", "ج) Data Types (أنواع البيانات)", "د) Syntax Rules (قواعد بناء الجملة)"], ans: "ج) Data Types (أنواع البيانات)" },
+                    { en: "What is the difference between '=' and '==' in many programming languages?", ar: "ما الفرق بين '=' و '==' في العديد من لغات البرمجة؟", options: ["أ) '=' is for addition, '==' is for subtraction", "ب) '=' is for comparison, '==' is for assignment", "ج) '=' is for assignment, '==' is for comparison", "د) There is no difference"], ans: "ج) '=' is for assignment, '==' is for comparison" }
+                ]
+            }
+        };
+
+        function createTFQuestion(q, index) {
+            return `
+                <div class="question-block">
+                    <div class="question-header">
+                        <div class="question-number">${index + 1}</div>
+                        <div style="flex-grow: 1;">
+                            <div class="question-text-ar">${q.ar}</div>
+                            <div class="question-text-en">${q.en}</div>
+                        </div>
+                    </div>
+                    <div class="answer-box">
+                        <button class="toggle-btn" onclick="toggleAnswer(this)">إظهار الإجابة</button>
+                        <div class="answer-content ${q.correct ? 'correct' : 'incorrect'}">
+                            الإجابة: ${q.ans}
+                            ${q.reason ? `<span class="reason">السبب: ${q.reason}</span>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function createMCQQuestion(q, index) {
+            const optionsHtml = q.options.map(opt => `<li class="option-item"><span class="option-label"></span> ${opt}</li>`).join('');
+            return `
+                <div class="question-block">
+                    <div class="question-header">
+                        <div class="question-number">${index + 1}</div>
+                        <div style="flex-grow: 1;">
+                            <div class="question-text-ar">${q.ar}</div>
+                            <div class="question-text-en">${q.en}</div>
+                        </div>
+                    </div>
+                    <ul class="options-list">
+                        ${optionsHtml}
+                    </ul>
+                    <div class="answer-box">
+                        <button class="toggle-btn" onclick="toggleAnswer(this)">إظهار الإجابة</button>
+                        <div class="answer-content correct">
+                            الإجابة الصحيحة: ${q.ans}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleAnswer(btn) {
+            const content = btn.nextElementSibling;
+            if (content.style.display === 'block') {
+                content.style.display = 'none';
+                btn.textContent = 'إظهار الإجابة';
+            } else {
+                content.style.display = 'block';
+                btn.textContent = 'إخفاء الإجابة';
+            }
+        }
+
+        // Fill the containers
+        for (let ch in questionsData) {
+            const tfContainer = document.getElementById(`${ch}-tf-container`);
+            const mcqContainer = document.getElementById(`${ch}-mcq-container`);
+            
+            questionsData[ch].tf.forEach((q, i) => {
+                tfContainer.innerHTML += createTFQuestion(q, i);
+            });
+            
+            questionsData[ch].mcq.forEach((q, i) => {
+                mcqContainer.innerHTML += createMCQQuestion(q, i);
+            });
+        }
+    </script>
+</body>
+</html>
